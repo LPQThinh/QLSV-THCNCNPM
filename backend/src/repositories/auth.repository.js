@@ -3,7 +3,10 @@ const { pool } = require('../config/database');
 
 const findByUsername = async (username) => {
     const [rows] = await pool.execute(
-        'SELECT * FROM users WHERE username = ? LIMIT 1',
+        `SELECT id, username, password_hash, full_name, email, phone, role, status
+         FROM users
+         WHERE username = ?
+         LIMIT 1`,
         [username]
     );
 
@@ -12,7 +15,7 @@ const findByUsername = async (username) => {
 
 const findById = async (id) => {
     const [rows] = await pool.execute(
-        `SELECT id, username, full_name, email, phone, role, is_active
+        `SELECT id, username, full_name, email, phone, role, status
          FROM users
          WHERE id = ?
          LIMIT 1`,

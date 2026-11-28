@@ -12,21 +12,42 @@ const authMiddleware = async (req, res, next) => {
             });
         }
 
-        const token = authHeader.split(' ')[1];
+        const token = authHeader.slice(7).trim();
 
-        const decoded = jwt.verify(
-            token,
-            process.env.JWT_SECRET
-        );
+        if (!token) {
+            return res.status(401).json({
+                message: 'Token không hợp lệ'
+            });
+        }
+
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        if (!decoded.id) {
+            return res.status(401).json({
+                message: 'Token không hợp lệ'
+            });
+        }
 
         const user = await authService.getProfile(decoded.id);
 
         req.user = user;
 
-        next();
+        return next();
     } catch (error) {
+        if (error.name === 'TokenExpiredError') {
+            return res.status(401).json({
+                message: 'Token đã hết hạn. Vui lòng đăng nhập lại'
+            });
+        }
+
+        if (error.name === 'JsonWebTokenError') {
+            return res.status(401).json({
+                message: 'Token không hợp lệ'
+            });
+        }
+
         return res.status(401).json({
-            message: 'Token không hợp lệ, đã hết hạn hoặc tài khoản không hoạt động'
+            message: error.message || 'Tài khoản không hoạt động'
         });
     }
 };

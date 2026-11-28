@@ -1,0 +1,60 @@
+
+<div class="admin-container">
+  <aside class="sidebar">
+    <div class="brand">
+      <h2>QLSV</h2>
+      <p>Quản lý sinh viên</p>
+    </div>
+
+    <nav>
+      <a routerLink="/admin/overview"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">
+        <span>▦</span>
+        Tổng quan
+      </a>
+
+      <a routerLink="/admin/students"
+         routerLinkActive="active">
+        <span>▤</span>
+        Quản lý sinh viên
+      </a>
+
+      <a>
+        <span>▣</span>
+        Quản lý giảng viên
+      </a>
+
+      <a>
+        <span>▤</span>
+        Quản lý khoa
+      </a>
+
+      <a>
+        <span>▧</span>
+        Quản lý lớp
+      </a>
+
+      <a>
+        <span>▥</span>
+        Quản lý môn học
+      </a>
+
+      <a>
+        <span>▨</span>
+        Quản lý điểm
+      </a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <h3>Hệ thống quản lý sinh viên</h3>
+      <span>Quản trị viên</span>
+    </header>
+
+    <section class="page-content">
+      <router-outlet></router-outlet>
+    </section>
+  </main>
+</div>

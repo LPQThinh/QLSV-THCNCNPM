@@ -10,7 +10,7 @@ const login = async (username, password) => {
         throw new Error('Tên đăng nhập hoặc mật khẩu không chính xác');
     }
 
-    if (!user.is_active) {
+    if (user.status !== 'ACTIVE') {
         throw new Error('Tài khoản đã bị khóa');
     }
 
@@ -45,7 +45,7 @@ const login = async (username, password) => {
 const getProfile = async (id) => {
     const user = await authRepository.findById(id);
 
-    if (!user || !user.is_active) {
+    if (!user || user.status !== 'ACTIVE') {
         throw new Error('Tài khoản không tồn tại hoặc đã bị khóa');
     }
 

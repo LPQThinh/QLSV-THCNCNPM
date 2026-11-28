@@ -1,0 +1,130 @@
+
+<div class="dashboard">
+  <div class="page-heading">
+    <div>
+      <h2>Tổng quan</h2>
+      <p>Tổng quan tình hình quản lý sinh viên</p>
+    </div>
+
+    <button class="refresh-btn" (click)="loadDashboard()">
+      Làm mới dữ liệu
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="message">
+    Đang tải dữ liệu...
+  </div>
+
+  <div *ngIf="error && !loading" class="error-message">
+    {{ error }}
+  </div>
+
+  <ng-container *ngIf="!loading && !error">
+    <div class="statistics">
+      <div class="stat-card">
+        <div class="stat-icon blue">SV</div>
+        <div>
+          <p>Tổng sinh viên</p>
+          <h3>{{ data.students }}</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green">ĐH</div>
+        <div>
+          <p>Sinh viên đang học</p>
+          <h3>{{ data.activeStudents }}</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon purple">GV</div>
+        <div>
+          <p>Giảng viên</p>
+          <h3>{{ data.teachers }}</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon orange">L</div>
+        <div>
+          <p>Lớp học</p>
+          <h3>{{ data.classes }}</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon pink">K</div>
+        <div>
+          <p>Khoa</p>
+          <h3>{{ data.faculties }}</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon teal">MH</div>
+        <div>
+          <p>Môn học</p>
+          <h3>{{ data.subjects }}</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon red">Đ</div>
+        <div>
+          <p>Bản ghi điểm</p>
+          <h3>{{ data.grades }}</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon gray">PC</div>
+        <div>
+          <p>Phân công giảng dạy</p>
+          <h3>{{ data.assignments }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="recent-section">
+      <div class="section-heading">
+        <div>
+          <h3>Sinh viên mới nhất</h3>
+          <p>Danh sách 5 sinh viên được thêm gần đây</p>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã sinh viên</th>
+              <th>Họ và tên</th>
+              <th>Lớp</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let student of data.recentStudents">
+              <td>{{ student.student_code }}</td>
+              <td>{{ student.full_name || 'Chưa liên kết tài khoản' }}</td>
+              <td>{{ student.class_name || 'Chưa có lớp' }}</td>
+              <td>
+                <span class="status">
+                  {{ getStatus(student.status) }}
+                </span>
+              </td>
+            </tr>
+
+            <tr *ngIf="data.recentStudents.length === 0">
+              <td colspan="4" class="empty">
+                Chưa có dữ liệu sinh viên
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </ng-container>
+</div>

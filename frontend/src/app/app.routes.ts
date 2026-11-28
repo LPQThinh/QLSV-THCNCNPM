@@ -1,27 +1,9 @@
+
 import { Routes } from '@angular/router';
-import { Component } from '@angular/core';
 import { Login } from './features/auth/login/login';
-
-@Component({
-  selector: 'app-admin-placeholder',
-  standalone: true,
-  template: '<h2>Trang quản trị Admin</h2><p>Đăng nhập thành công với quyền ADMIN.</p>'
-})
-class AdminPlaceholder {}
-
-@Component({
-  selector: 'app-teacher-placeholder',
-  standalone: true,
-  template: '<h2>Trang giảng viên</h2><p>Đăng nhập thành công với quyền TEACHER.</p>'
-})
-class TeacherPlaceholder {}
-
-@Component({
-  selector: 'app-student-placeholder',
-  standalone: true,
-  template: '<h2>Trang sinh viên</h2><p>Đăng nhập thành công với quyền STUDENT.</p>'
-})
-class StudentPlaceholder {}
+import { AdminLayout } from './layouts/admin-layout/admin-layout';
+import { Overview } from './features/dashboard/overview/overview';
+import { StudentList } from './features/students/student-list/student-list';
 
 export const routes: Routes = [
   {
@@ -35,15 +17,32 @@ export const routes: Routes = [
   },
   {
     path: 'admin',
-    component: AdminPlaceholder
+    component: AdminLayout,
+    children: [
+      {
+        path: '',
+        redirectTo: 'overview',
+        pathMatch: 'full'
+      },
+      {
+        path: 'overview',
+        component: Overview
+      },
+      {
+        path: 'students',
+        component: StudentList
+      }
+    ]
   },
   {
     path: 'teacher',
-    component: TeacherPlaceholder
+    loadComponent: () =>
+      import('./features/dashboard/overview/overview').then(m => m.Overview)
   },
   {
     path: 'student',
-    component: StudentPlaceholder
+    loadComponent: () =>
+      import('./features/dashboard/overview/overview').then(m => m.Overview)
   },
   {
     path: '**',

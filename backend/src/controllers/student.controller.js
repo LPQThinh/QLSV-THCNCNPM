@@ -3,34 +3,83 @@ const studentService = require('../services/student.service');
 
 const getAllStudents = async (req, res) => {
     try {
-        const students = await studentService.getAllStudents();
-
+        const result = await studentService.getAllStudents(req.query);
         res.status(200).json({
             message: 'Lấy danh sách sinh viên thành công',
-            data: students
+            ...result
         });
     } catch (error) {
-        res.status(500).json({
-            message: error.message
-        });
+        res.status(500).json({ message: error.message });
     }
 };
 
 const getStudentById = async (req, res) => {
     try {
         const student = await studentService.getStudentById(req.params.id);
+        res.status(200).json({ data: student });
+    } catch (error) {
+        res.status(404).json({ message: error.message });
+    }
+};
 
-        res.status(200).json({
+const getClasses = async (req, res) => {
+    try {
+        res.json({ data: await studentService.getClasses() });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+const getFaculties = async (req, res) => {
+    try {
+        res.json({ data: await studentService.getFaculties() });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+const createStudent = async (req, res) => {
+    try {
+        const student = await studentService.createStudent(req.body);
+        res.status(201).json({
+            message: 'Thêm sinh viên thành công',
             data: student
         });
     } catch (error) {
-        res.status(404).json({
-            message: error.message
+        res.status(400).json({ message: error.message });
+    }
+};
+
+const updateStudent = async (req, res) => {
+    try {
+        const student = await studentService.updateStudent(
+            req.params.id,
+            req.body
+        );
+        res.json({
+            message: 'Cập nhật sinh viên thành công',
+            data: student
         });
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+};
+
+const deleteStudent = async (req, res) => {
+    try {
+        await studentService.deleteStudent(req.params.id);
+        res.json({ message: 'Xóa sinh viên thành công' });
+    } catch (error) {
+        res.status(400).json({ message: error.message });
     }
 };
 
 module.exports = {
     getAllStudents,
-    getStudentById
+    getStudentById,
+    getClasses,
+    getFaculties,
+    createStudent,
+    updateStudent,
+    deleteStudent
 };

@@ -1,0 +1,278 @@
+
+<div class="student-page">
+  <div class="page-header">
+    <div>
+      <h2>Quản lý sinh viên</h2>
+      <p>Quản lý thông tin và hồ sơ sinh viên trong hệ thống</p>
+    </div>
+
+    <button class="btn-primary" (click)="openAddForm()">
+      + Thêm sinh viên
+    </button>
+  </div>
+
+  <div class="filter-card">
+    <div class="filter-grid">
+      <div class="filter-item search-item">
+        <label>Tìm kiếm</label>
+        <input
+          type="text"
+          [(ngModel)]="keyword"
+          (keyup.enter)="search()"
+          placeholder="Mã sinh viên, họ tên hoặc email">
+      </div>
+
+      <div class="filter-item">
+        <label>Khoa</label>
+        <select [(ngModel)]="facultyId" (change)="changeFaculty()">
+          <option value="">Tất cả khoa</option>
+          <option *ngFor="let faculty of faculties" [value]="faculty.id">
+            {{ faculty.faculty_name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-item">
+        <label>Lớp</label>
+        <select [(ngModel)]="classId" (change)="changeClass()">
+          <option value="">Tất cả lớp</option>
+          <option *ngFor="let item of filteredClasses" [value]="item.id">
+            {{ item.class_code }} - {{ item.class_name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-actions">
+        <button class="btn-primary" (click)="search()">Tìm kiếm</button>
+        <button class="btn-light" (click)="resetFilters()">Đặt lại</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-heading">
+      <h3>Danh sách sinh viên</h3>
+      <span>Tổng số: {{ total }} sinh viên</span>
+    </div>
+
+    <div class="loading" *ngIf="loading">Đang tải dữ liệu...</div>
+
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading">
+      <table>
+        <thead>
+          <tr>
+            <th>STT</th>
+            <th>Mã sinh viên</th>
+            <th>Họ và tên</th>
+            <th>Email</th>
+            <th>Lớp</th>
+            <th>Khoa</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let student of students; let i = index">
+            <td>{{ (page - 1) * limit + i + 1 }}</td>
+            <td class="student-code">{{ student.student_code }}</td>
+            <td>{{ student.full_name || 'Chưa liên kết tài khoản' }}</td>
+            <td>{{ student.email || '—' }}</td>
+            <td>{{ student.class_code || '—' }}</td>
+            <td>{{ student.faculty_name || '—' }}</td>
+            <td>
+              <span class="status">
+                {{ statusLabel(student.status) }}
+              </span>
+            </td>
+            <td>
+              <div class="actions">
+                <button class="btn-view" (click)="viewStudent(student)">Xem</button>
+                <button class="btn-edit" (click)="openEditForm(student)">Sửa</button>
+                <button class="btn-delete" (click)="deleteStudent(student)">Xóa</button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="students.length === 0">
+            <td colspan="8" class="empty">
+              Không tìm thấy sinh viên nào.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" *ngIf="totalPages > 0">
+      <span>Trang {{ page }} / {{ totalPages }}</span>
+
+      <div>
+        <button
+          class="btn-light"
+          [disabled]="page <= 1"
+          (click)="changePage(page - 1)">
+          Trước
+        </button>
+
+        <button
+          class="btn-light"
+          [disabled]="page >= totalPages"
+          (click)="changePage(page + 1)">
+          Sau
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="showForm">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>{{ editingId ? 'Cập nhật sinh viên' : 'Thêm sinh viên' }}</h3>
+      <button type="button" class="close-btn" (click)="showForm = false">×</button>
+    </div>
+
+    <form (ngSubmit)="saveStudent()">
+      <div class="form-grid">
+
+        <div class="form-item">
+          <label>Họ và tên *</label>
+          <input
+            name="full_name"
+            [(ngModel)]="form.full_name"
+            required
+            placeholder="Nhập họ và tên">
+        </div>
+
+        <div class="form-item">
+          <label>Email</label>
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="form.email"
+            placeholder="Nhập email">
+        </div>
+
+        <div class="form-item">
+          <label>Số điện thoại</label>
+          <input
+            name="phone"
+            [(ngModel)]="form.phone"
+            placeholder="Nhập số điện thoại">
+        </div>
+
+        <div class="form-item" *ngIf="!editingId">
+          <label>Mật khẩu ban đầu *</label>
+          <input
+            type="password"
+            name="password"
+            [(ngModel)]="form.password"
+            required
+            minlength="6"
+            placeholder="Ít nhất 6 ký tự">
+        </div>
+
+        <div class="form-item">
+          <label>Mã sinh viên *</label>
+          <input
+            name="student_code"
+            [(ngModel)]="form.student_code"
+            required
+            placeholder="Nhập mã sinh viên">
+        </div>
+
+        <div class="form-item">
+          <label>Lớp *</label>
+          <select name="class_id" [(ngModel)]="form.class_id" required>
+            <option value="">-- Chọn lớp --</option>
+            <option *ngFor="let item of classes" [value]="item.id">
+              {{ item.class_code }} - {{ item.class_name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-item">
+          <label>Ngày sinh</label>
+          <input
+            type="date"
+            name="date_of_birth"
+            [(ngModel)]="form.date_of_birth">
+        </div>
+
+        <div class="form-item">
+          <label>Giới tính</label>
+          <select name="gender" [(ngModel)]="form.gender">
+            <option value="MALE">Nam</option>
+            <option value="FEMALE">Nữ</option>
+            <option value="OTHER">Khác</option>
+          </select>
+        </div>
+
+        <div class="form-item">
+          <label>Ngày nhập học</label>
+          <input
+            type="date"
+            name="enrollment_date"
+            [(ngModel)]="form.enrollment_date">
+        </div>
+
+        <div class="form-item">
+          <label>Trạng thái</label>
+          <select name="status" [(ngModel)]="form.status">
+            <option value="ACTIVE">Đang học</option>
+            <option value="INACTIVE">Ngừng học</option>
+          </select>
+        </div>
+
+        <div class="form-item full-width">
+          <label>Địa chỉ</label>
+          <input
+            name="address"
+            [(ngModel)]="form.address"
+            placeholder="Nhập địa chỉ">
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-light" (click)="showForm = false">
+          Hủy
+        </button>
+
+        <button type="submit" class="btn-primary">
+          {{ editingId ? 'Lưu thay đổi' : 'Thêm sinh viên' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="showDetail && selectedStudent">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Chi tiết sinh viên</h3>
+      <button type="button" class="close-btn" (click)="showDetail = false">×</button>
+    </div>
+
+    <div class="detail-grid">
+      <div><strong>Mã sinh viên:</strong> {{ selectedStudent.student_code }}</div>
+      <div><strong>Họ và tên:</strong> {{ selectedStudent.full_name || 'Chưa liên kết tài khoản' }}</div>
+      <div><strong>Email:</strong> {{ selectedStudent.email || '—' }}</div>
+      <div><strong>Số điện thoại:</strong> {{ selectedStudent.phone || '—' }}</div>
+      <div><strong>Ngày sinh:</strong> {{ selectedStudent.date_of_birth | date:'dd/MM/yyyy' }}</div>
+      <div><strong>Giới tính:</strong> {{ genderLabel(selectedStudent.gender) }}</div>
+      <div><strong>Lớp:</strong> {{ selectedStudent.class_name || '—' }}</div>
+      <div><strong>Khoa:</strong> {{ selectedStudent.faculty_name || '—' }}</div>
+      <div><strong>Ngày nhập học:</strong> {{ selectedStudent.enrollment_date | date:'dd/MM/yyyy' }}</div>
+      <div><strong>Trạng thái:</strong> {{ statusLabel(selectedStudent.status) }}</div>
+      <div class="full-width"><strong>Địa chỉ:</strong> {{ selectedStudent.address || '—' }}</div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-light" (click)="showDetail = false">Đóng</button>
+    </div>
+  </div>
+</div>
