@@ -1,0 +1,234 @@
+
+<div class="subject-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Quản lý môn học</h2>
+      <p>Quản lý danh sách môn học trong hệ thống</p>
+    </div>
+
+    <button class="btn-primary" (click)="openAddModal()">
+      + Thêm môn học
+    </button>
+  </div>
+
+  <div class="filter-card">
+    <div class="filter-grid">
+      <div class="filter-item search-item">
+        <label>Tìm kiếm môn học</label>
+        <input
+          type="text"
+          [(ngModel)]="keyword"
+          placeholder="Nhập mã hoặc tên môn học">
+      </div>
+
+      <div class="filter-actions">
+        <button class="btn-light" (click)="keyword = ''">
+          Đặt lại
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-heading">
+      <h3>Danh sách môn học</h3>
+      <span>Tổng số: {{ filteredSubjects.length }} môn học</span>
+    </div>
+
+    <div class="loading" *ngIf="loading">
+      Đang tải dữ liệu...
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading">
+      <table>
+        <thead>
+          <tr>
+            <th>STT</th>
+            <th>Mã môn học</th>
+            <th>Tên môn học</th>
+            <th>Số tín chỉ</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let subject of filteredSubjects; let i = index">
+            <td>{{ i + 1 }}</td>
+
+            <td class="subject-code">
+              {{ subject.subject_code }}
+            </td>
+
+            <td>{{ subject.subject_name }}</td>
+
+            <td>{{ subject.credits }}</td>
+
+            <td>
+              <span
+                class="status-badge"
+                [class.active]="subject.status === 'ACTIVE'"
+                [class.inactive]="subject.status !== 'ACTIVE'">
+                {{ subject.status === 'ACTIVE' ? 'Hoạt động' : 'Ngừng hoạt động' }}
+              </span>
+            </td>
+
+            <td>
+              <div class="actions">
+                <button
+                  class="btn-view"
+                  (click)="viewSubject(subject)">
+                  Xem
+                </button>
+
+                <button
+                  class="btn-edit"
+                  (click)="openEditModal(subject)">
+                  Sửa
+                </button>
+
+                <button
+                  class="btn-delete"
+                  (click)="deleteSubject(subject)">
+                  Xóa
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="filteredSubjects.length === 0">
+            <td colspan="6" class="empty">
+              Không tìm thấy môn học nào.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal thêm / cập nhật môn học -->
+<div class="modal-backdrop" *ngIf="showModal">
+  <div class="modal-box">
+
+    <div class="modal-header">
+      <h3>{{ isEditing ? 'Cập nhật môn học' : 'Thêm môn học' }}</h3>
+
+      <button
+        type="button"
+        class="close-btn"
+        (click)="closeModal()">
+        ×
+      </button>
+    </div>
+
+    <form (ngSubmit)="saveSubject()">
+      <div class="form-grid">
+
+        <div class="form-item">
+          <label>Mã môn học *</label>
+          <input
+            type="text"
+            name="subject_code"
+            [(ngModel)]="form.subject_code"
+            required
+            placeholder="Nhập mã môn học">
+        </div>
+
+        <div class="form-item">
+          <label>Tên môn học *</label>
+          <input
+            type="text"
+            name="subject_name"
+            [(ngModel)]="form.subject_name"
+            required
+            placeholder="Nhập tên môn học">
+        </div>
+
+        <div class="form-item">
+          <label>Số tín chỉ *</label>
+          <input
+            type="number"
+            name="credits"
+            [(ngModel)]="form.credits"
+            min="1"
+            step="1"
+            required>
+        </div>
+
+        <div class="form-item">
+          <label>Trạng thái</label>
+          <select
+            name="status"
+            [(ngModel)]="form.status">
+            <option value="ACTIVE">Hoạt động</option>
+            <option value="INACTIVE">Ngừng hoạt động</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="btn-light"
+          (click)="closeModal()">
+          Hủy
+        </button>
+
+        <button type="submit" class="btn-primary">
+          {{ isEditing ? 'Lưu thay đổi' : 'Thêm môn học' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal xem chi tiết môn học -->
+<div class="modal-backdrop" *ngIf="selectedSubject && !showModal">
+  <div class="modal-box">
+
+    <div class="modal-header">
+      <h3>Thông tin môn học</h3>
+
+      <button
+        type="button"
+        class="close-btn"
+        (click)="selectedSubject = null">
+        ×
+      </button>
+    </div>
+
+    <div class="detail-grid">
+      <div>
+        <strong>Mã môn học:</strong>
+        {{ selectedSubject.subject_code }}
+      </div>
+
+      <div>
+        <strong>Tên môn học:</strong>
+        {{ selectedSubject.subject_name }}
+      </div>
+
+      <div>
+        <strong>Số tín chỉ:</strong>
+        {{ selectedSubject.credits }}
+      </div>
+
+      <div>
+        <strong>Trạng thái:</strong>
+        {{ selectedSubject.status === 'ACTIVE' ? 'Hoạt động' : 'Ngừng hoạt động' }}
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button
+        class="btn-light"
+        (click)="selectedSubject = null">
+        Đóng
+      </button>
+    </div>
+
+  </div>
+</div>

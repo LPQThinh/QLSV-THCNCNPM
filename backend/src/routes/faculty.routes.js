@@ -1,3 +1,4 @@
+
 const express = require('express');
 const router = express.Router();
 
@@ -8,10 +9,10 @@ const roleMiddleware = require('../middlewares/role.middleware');
 router.use(authMiddleware);
 router.use(roleMiddleware('ADMIN'));
 
-router.get('/', facultyController.getAll);
-router.get('/:id', facultyController.getById);
-router.post('/', facultyController.create);
-router.put('/:id', facultyController.update);
-router.delete('/:id', facultyController.remove);
+router.get('/', facultyController.getAllFaculties);
+router.get('/:id', facultyController.getFacultyById);
+router.post('/', facultyController.createFaculty);
+router.put('/:id', facultyController.updateFaculty);
+router.delete('/:id', facultyController.deleteFaculty);
 
 module.exports = router;

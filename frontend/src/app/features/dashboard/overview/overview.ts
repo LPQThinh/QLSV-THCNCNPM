@@ -1,24 +1,39 @@
 
-import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import {
+  Component,
+  OnInit,
+  ChangeDetectorRef
+} from '@angular/core';
 
-interface DashboardData {
-  students: number;
+import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { finalize } from 'rxjs';
+
+interface Statistics {
+  totalStudents: number;
+  totalTeachers: number;
+  totalClasses: number;
+  totalFaculties: number;
+  totalSubjects: number;
   activeStudents: number;
-  teachers: number;
-  classes: number;
-  faculties: number;
-  subjects: number;
-  grades: number;
-  assignments: number;
-  recentStudents: {
-    id: number;
-    student_code: string;
-    full_name: string | null;
-    class_name: string | null;
-    status: string;
-  }[];
+  totalGrades: number;
+  totalAssignments: number;
+}
+
+interface RecentStudent {
+  id: number;
+  student_code: string;
+  full_name: string;
+  class_name: string | null;
+  status: string;
+}
+
+interface DashboardResponse {
+  message: string;
+  data: {
+    statistics: Statistics;
+    recentStudents: RecentStudent[];
+  };
 }
 
 @Component({
@@ -29,85 +44,86 @@ interface DashboardData {
   styleUrl: './overview.css'
 })
 export class Overview implements OnInit {
+
   private apiUrl = 'http://localhost:5000/api/dashboard/overview';
 
   loading = false;
-  error = '';
+  errorMessage = '';
 
-  data: DashboardData = {
-    students: 0,
+  statistics: Statistics = {
+    totalStudents: 0,
+    totalTeachers: 0,
+    totalClasses: 0,
+    totalFaculties: 0,
+    totalSubjects: 0,
     activeStudents: 0,
-    teachers: 0,
-    classes: 0,
-    faculties: 0,
-    subjects: 0,
-    grades: 0,
-    assignments: 0,
-    recentStudents: []
+    totalGrades: 0,
+    totalAssignments: 0
   };
 
-  constructor(private http: HttpClient) {}
+  recentStudents: RecentStudent[] = [];
+
+  constructor(
+    private http: HttpClient,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
-    this.loadDashboard();
+    this.loadOverview();
   }
 
-  loadDashboard(): void {
-    const token = localStorage.getItem('token');
-
-    if (!token) {
-      this.error = 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
-      this.loading = false;
-      return;
-    }
-
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`
-    });
-
+  loadOverview(): void {
     this.loading = true;
-    this.error = '';
+    this.errorMessage = '';
 
-    this.http.get<any>(this.apiUrl, { headers }).subscribe({
-      next: (response) => {
-        const stats = response.data?.statistics;
+    this.cdr.detectChanges();
 
-        if (!stats) {
-          this.error = 'Dữ liệu Dashboard không đúng định dạng.';
+    this.http.get<DashboardResponse>(this.apiUrl)
+      .pipe(
+        finalize(() => {
           this.loading = false;
-          return;
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: (response) => {
+          if (!response?.data?.statistics) {
+            this.errorMessage =
+              'Dữ liệu tổng quan không đúng định dạng.';
+            return;
+          }
+
+          this.statistics = response.data.statistics;
+          this.recentStudents = response.data.recentStudents || [];
+
+          this.cdr.detectChanges();
+        },
+
+        error: (error) => {
+          console.error('Dashboard error:', error);
+
+          this.errorMessage =
+            error.error?.message ||
+            'Không thể tải dữ liệu tổng quan.';
+
+          this.cdr.detectChanges();
         }
-
-        this.data = {
-          students: Number(stats.totalStudents) || 0,
-          activeStudents: Number(stats.activeStudents) || 0,
-          teachers: Number(stats.totalTeachers) || 0,
-          classes: Number(stats.totalClasses) || 0,
-          faculties: Number(stats.totalFaculties) || 0,
-          subjects: Number(stats.totalSubjects) || 0,
-          grades: Number(stats.totalGrades) || 0,
-          assignments: Number(stats.totalAssignments) || 0,
-          recentStudents: response.data.recentStudents || []
-        };
-
-        this.loading = false;
-      },
-      error: (err) => {
-        this.error = err.error?.message ||
-          'Không thể tải dữ liệu Dashboard. Vui lòng thử lại.';
-        this.loading = false;
-      }
-    });
+      });
   }
 
-  getStatus(status: string): string {
-    const statuses: Record<string, string> = {
-      ACTIVE: 'Đang học',
-      INACTIVE: 'Ngừng học',
-      GRADUATED: 'Đã tốt nghiệp',
-      SUSPENDED: 'Bảo lưu'
-    };
+  getStatusLabel(status: string): string {
+    switch (status?.toUpperCase()) {
+      case 'ACTIVE':
+        return 'Đang học';
 
-    return statuses[status] || status;
+      case 'INACTIVE':
+        return 'Ngừng học';
+
+      case 'SUSPENDED':
+        return 'Bảo lưu';
+
+      default:
+        return status || 'Không xác định';
+    }
   }
 }

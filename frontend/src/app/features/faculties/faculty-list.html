@@ -1,0 +1,179 @@
+
+<div class="faculty-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Quản lý khoa</h2>
+      <p>Quản lý thông tin các khoa trong trường</p>
+    </div>
+
+    <button class="btn-primary" (click)="openAddForm()">
+      + Thêm khoa
+    </button>
+  </div>
+
+  <div class="filter-card">
+    <div class="filter-grid">
+      <div class="filter-item search-item">
+        <label>Tìm kiếm</label>
+        <input
+          type="text"
+          [(ngModel)]="keyword"
+          placeholder="Nhập mã khoa hoặc tên khoa..."
+          (keyup.enter)="search()"
+        />
+      </div>
+
+      <div class="filter-actions">
+        <button class="btn-primary" (click)="search()">
+          Tìm kiếm
+        </button>
+
+        <button class="btn-light" (click)="resetSearch()">
+          Làm mới
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-heading">
+      <h3>Danh sách khoa</h3>
+      <span>Tổng số: {{ faculties.length }} khoa</span>
+    </div>
+
+    <div *ngIf="loading" class="loading">
+      Đang tải dữ liệu...
+    </div>
+
+    <div *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading">
+      <table>
+        <thead>
+          <tr>
+            <th>STT</th>
+            <th>Mã khoa</th>
+            <th>Tên khoa</th>
+            <th>Mô tả</th>
+            <th>Số lớp</th>
+            <th>Số giảng viên</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let faculty of faculties; let i = index">
+            <td>{{ i + 1 }}</td>
+
+            <td>
+              <span class="faculty-code">
+                {{ faculty.faculty_code }}
+              </span>
+            </td>
+
+            <td>{{ faculty.faculty_name }}</td>
+
+            <td>{{ faculty.description || 'Chưa có mô tả' }}</td>
+
+            <td>{{ faculty.total_classes ?? 0 }}</td>
+
+            <td>{{ faculty.total_teachers ?? 0 }}</td>
+
+            <td class="actions">
+              <button
+                class="btn-edit"
+                (click)="openEditForm(faculty)">
+                Sửa
+              </button>
+
+              <button
+                class="btn-delete"
+                (click)="deleteFaculty(faculty)">
+                Xóa
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="faculties.length === 0">
+            <td colspan="7" class="empty">
+              Không có dữ liệu khoa
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL THÊM / SỬA KHOA -->
+  <div class="modal-overlay" *ngIf="showForm">
+    <div class="modal">
+
+      <div class="modal-header">
+        <h3>{{ editingId ? 'Cập nhật khoa' : 'Thêm khoa mới' }}</h3>
+
+        <button
+          type="button"
+          class="close-btn"
+          (click)="closeForm()">
+          ×
+        </button>
+      </div>
+
+      <form (ngSubmit)="saveFaculty()">
+        <div class="modal-body">
+
+          <div class="form-group">
+            <label>Mã khoa</label>
+            <input
+              type="text"
+              name="faculty_code"
+              [(ngModel)]="form.faculty_code"
+              placeholder="Nhập mã khoa"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Tên khoa</label>
+            <input
+              type="text"
+              name="faculty_name"
+              [(ngModel)]="form.faculty_name"
+              placeholder="Nhập tên khoa"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Mô tả</label>
+            <textarea
+              name="description"
+              [(ngModel)]="form.description"
+              rows="4"
+              placeholder="Nhập mô tả khoa">
+            </textarea>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn-light"
+            (click)="closeForm()">
+            Hủy
+          </button>
+
+          <button type="submit" class="btn-primary">
+            {{ editingId ? 'Cập nhật' : 'Lưu khoa' }}
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+</div>

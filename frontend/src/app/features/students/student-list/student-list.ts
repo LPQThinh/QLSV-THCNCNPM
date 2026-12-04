@@ -1,8 +1,23 @@
 
-import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import {
+  CommonModule
+} from '@angular/common';
+
+import {
+  ChangeDetectorRef,
+  Component,
+  OnInit
+} from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+
+import {
+  HttpClient,
+  HttpHeaders,
+  HttpParams
+} from '@angular/common/http';
+
+import { finalize } from 'rxjs';
 
 interface Student {
   id: number;
@@ -31,6 +46,7 @@ interface Student {
   styleUrl: './student-list.css'
 })
 export class StudentList implements OnInit {
+
   private apiUrl = 'http://localhost:5000/api/students';
 
   students: Student[] = [];
@@ -49,8 +65,10 @@ export class StudentList implements OnInit {
   loading = false;
   showForm = false;
   showDetail = false;
+
   editingId: number | null = null;
   selectedStudent: Student | null = null;
+
   errorMessage = '';
 
   form: any = this.emptyForm();
@@ -66,11 +84,12 @@ export class StudentList implements OnInit {
   }
 
   private updateView(): void {
-    this.cdr.markForCheck();
+    this.cdr.detectChanges();
   }
 
   private headers(): HttpHeaders {
     const token = localStorage.getItem('token');
+
     return new HttpHeaders({
       Authorization: `Bearer ${token || ''}`
     });
@@ -93,6 +112,7 @@ export class StudentList implements OnInit {
   }
 
   loadFilters(): void {
+
     this.http.get<any>(`${this.apiUrl}/classes`, {
       headers: this.headers()
     }).subscribe({
@@ -100,6 +120,7 @@ export class StudentList implements OnInit {
         this.classes = res.data || [];
         this.updateView();
       },
+
       error: err => {
         console.error('Lỗi tải danh sách lớp:', err);
         this.updateView();
@@ -113,6 +134,7 @@ export class StudentList implements OnInit {
         this.faculties = res.data || [];
         this.updateView();
       },
+
       error: err => {
         console.error('Lỗi tải danh sách khoa:', err);
         this.updateView();
@@ -121,8 +143,10 @@ export class StudentList implements OnInit {
   }
 
   loadStudents(): void {
+
     this.loading = true;
     this.errorMessage = '';
+
     this.updateView();
 
     let params = new HttpParams()
@@ -144,18 +168,30 @@ export class StudentList implements OnInit {
     this.http.get<any>(this.apiUrl, {
       headers: this.headers(),
       params
-    }).subscribe({
-      next: res => {
-        this.students = res.data || [];
-        this.total = res.pagination?.total || 0;
-        this.totalPages = res.pagination?.totalPages || 0;
+    })
+    .pipe(
+      finalize(() => {
         this.loading = false;
         this.updateView();
+      })
+    )
+    .subscribe({
+      next: res => {
+        this.students = res.data || [];
+
+        this.total = res.pagination?.total || 0;
+        this.totalPages = res.pagination?.totalPages || 0;
+
+        this.updateView();
       },
+
       error: err => {
+        console.error('Lỗi tải danh sách sinh viên:', err);
+
         this.errorMessage =
-          err.error?.message || 'Không thể tải danh sách sinh viên.';
-        this.loading = false;
+          err.error?.message ||
+          'Không thể tải danh sách sinh viên.';
+
         this.updateView();
       }
     });
@@ -171,12 +207,14 @@ export class StudentList implements OnInit {
     this.facultyId = '';
     this.classId = '';
     this.page = 1;
+
     this.loadStudents();
   }
 
   changeFaculty(): void {
     this.classId = '';
     this.page = 1;
+
     this.loadStudents();
   }
 
@@ -186,7 +224,10 @@ export class StudentList implements OnInit {
   }
 
   changePage(value: number): void {
-    if (value < 1 || value > this.totalPages) return;
+    if (value < 1 || value > this.totalPages) {
+      return;
+    }
+
     this.page = value;
     this.loadStudents();
   }
@@ -194,12 +235,15 @@ export class StudentList implements OnInit {
   openAddForm(): void {
     this.editingId = null;
     this.form = this.emptyForm();
+
     this.showForm = true;
     this.errorMessage = '';
+
     this.updateView();
   }
 
   openEditForm(student: Student): void {
+
     this.editingId = student.id;
 
     this.form = {
@@ -218,10 +262,12 @@ export class StudentList implements OnInit {
 
     this.showForm = true;
     this.errorMessage = '';
+
     this.updateView();
   }
 
   saveStudent(): void {
+
     if (
       !this.form.student_code.trim() ||
       !this.form.full_name.trim() ||
@@ -251,49 +297,82 @@ export class StudentList implements OnInit {
     }
 
     const request = this.editingId
-      ? this.http.put(`${this.apiUrl}/${this.editingId}`, payload, {
-          headers: this.headers()
+      ? this.http.put(
+          `${this.apiUrl}/${this.editingId}`,
+          payload,
+          { headers: this.headers() }
+        )
+      : this.http.post(
+          this.apiUrl,
+          payload,
+          { headers: this.headers() }
+        );
+
+    request
+      .pipe(
+        finalize(() => {
+          this.updateView();
         })
-      : this.http.post(this.apiUrl, payload, {
-          headers: this.headers()
-        });
+      )
+      .subscribe({
+        next: () => {
 
-    request.subscribe({
-      next: () => {
-        alert(
-          this.editingId
-            ? 'Cập nhật sinh viên thành công!'
-            : 'Thêm sinh viên thành công!'
-        );
+          const isEditing = this.editingId !== null;
 
-        this.showForm = false;
-        this.loadStudents();
-        this.updateView();
-      },
-      error: err => {
-        alert(
-          err.error?.message || 'Không thể lưu thông tin sinh viên.'
-        );
-        this.updateView();
-      }
-    });
+          alert(
+            isEditing
+              ? 'Cập nhật sinh viên thành công!'
+              : 'Thêm sinh viên thành công!'
+          );
+
+          this.showForm = false;
+          this.editingId = null;
+
+          this.loadStudents();
+          this.updateView();
+        },
+
+        error: err => {
+          console.error('Lỗi lưu sinh viên:', err);
+
+          alert(
+            err.error?.message ||
+            'Không thể lưu thông tin sinh viên.'
+          );
+
+          this.updateView();
+        }
+      });
   }
 
   viewStudent(student: Student): void {
     this.selectedStudent = student;
     this.showDetail = true;
+
     this.updateView();
   }
 
   deleteStudent(student: Student): void {
-    if (!confirm(`Bạn có chắc muốn xóa sinh viên ${student.student_code}?`)) {
+
+    if (
+      !confirm(
+        `Bạn có chắc muốn xóa sinh viên ${student.student_code}?`
+      )
+    ) {
       return;
     }
 
     this.http.delete(`${this.apiUrl}/${student.id}`, {
       headers: this.headers()
-    }).subscribe({
+    })
+    .pipe(
+      finalize(() => {
+        this.updateView();
+      })
+    )
+    .subscribe({
       next: () => {
+
         alert('Xóa sinh viên thành công!');
 
         if (this.students.length === 1 && this.page > 1) {
@@ -303,29 +382,50 @@ export class StudentList implements OnInit {
         this.loadStudents();
         this.updateView();
       },
+
       error: err => {
-        alert(err.error?.message || 'Không thể xóa sinh viên.');
+        console.error('Lỗi xóa sinh viên:', err);
+
+        alert(
+          err.error?.message ||
+          'Không thể xóa sinh viên.'
+        );
+
         this.updateView();
       }
     });
   }
 
   get filteredClasses(): any[] {
-    if (!this.facultyId) return this.classes;
+
+    if (!this.facultyId) {
+      return this.classes;
+    }
 
     return this.classes.filter(
-      item => String(item.faculty_id) === String(this.facultyId)
+      item =>
+        String(item.faculty_id) === String(this.facultyId)
     );
   }
 
   formatDate(value: string | null): string {
-    if (!value) return '';
+    if (!value) {
+      return '';
+    }
+
     return String(value).substring(0, 10);
   }
 
   genderLabel(value: string): string {
-    if (value === 'MALE') return 'Nam';
-    if (value === 'FEMALE') return 'Nữ';
+
+    if (value === 'MALE') {
+      return 'Nam';
+    }
+
+    if (value === 'FEMALE') {
+      return 'Nữ';
+    }
+
     return 'Khác';
   }
 

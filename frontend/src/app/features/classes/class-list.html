@@ -1,0 +1,155 @@
+
+<div class="page-header">
+  <div>
+    <h2>Quản lý lớp học</h2>
+    <p>Quản lý thông tin các lớp học trong hệ thống</p>
+  </div>
+
+  <button class="btn-primary" (click)="openAddForm()">
+    + Thêm lớp
+  </button>
+</div>
+
+<div class="filter-card">
+  <input
+    type="text"
+    [(ngModel)]="keyword"
+    placeholder="Nhập mã lớp hoặc tên lớp..."
+    (keyup.enter)="search()"
+  />
+
+  <button class="btn-search" (click)="search()">Tìm kiếm</button>
+  <button class="btn-reset" (click)="resetSearch()">Làm mới</button>
+</div>
+
+<div class="table-card">
+  <div class="table-title">
+    <h3>Danh sách lớp học</h3>
+    <span>Tổng số: {{ classes.length }} lớp</span>
+  </div>
+
+  <div *ngIf="loading" class="message">Đang tải dữ liệu...</div>
+  <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
+
+  <div class="table-wrapper" *ngIf="!loading">
+    <table>
+      <thead>
+        <tr>
+          <th>STT</th>
+          <th>Mã lớp</th>
+          <th>Tên lớp</th>
+          <th>Khoa</th>
+          <th>Năm học</th>
+          <th>Số sinh viên</th>
+          <th>Trạng thái</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let item of classes; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td><strong>{{ item.class_code }}</strong></td>
+          <td>{{ item.class_name }}</td>
+          <td>{{ item.faculty_name || 'Chưa có khoa' }}</td>
+          <td>{{ item.academic_year || '—' }}</td>
+          <td>{{ item.total_students ?? 0 }}</td>
+          <td>
+            <span class="status"
+              [class.inactive]="item.status !== 'ACTIVE'">
+              {{ statusLabel(item.status) }}
+            </span>
+          </td>
+          <td>
+            <button class="btn-edit" (click)="openEditForm(item)">Sửa</button>
+            <button class="btn-delete" (click)="deleteClass(item)">Xóa</button>
+          </td>
+        </tr>
+
+        <tr *ngIf="classes.length === 0">
+          <td colspan="8" class="empty">Không có dữ liệu lớp học.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showForm" (click)="closeForm()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ editingId ? 'Cập nhật lớp học' : 'Thêm lớp học' }}</h3>
+      <button class="btn-close" (click)="closeForm()">×</button>
+    </div>
+
+    <form (ngSubmit)="saveClass()">
+      <div class="form-group">
+        <label>Mã lớp <span>*</span></label>
+        <input
+          type="text"
+          name="class_code"
+          [(ngModel)]="form.class_code"
+          placeholder="Ví dụ: CNTT03"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Tên lớp <span>*</span></label>
+        <input
+          type="text"
+          name="class_name"
+          [(ngModel)]="form.class_name"
+          placeholder="Nhập tên lớp"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Khoa <span>*</span></label>
+        <select name="faculty_id" [(ngModel)]="form.faculty_id" required>
+          <option value="">-- Chọn khoa --</option>
+          <option *ngFor="let faculty of faculties" [value]="faculty.id">
+            {{ faculty.faculty_name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Năm học</label>
+        <input
+          type="text"
+          name="academic_year"
+          [(ngModel)]="form.academic_year"
+          placeholder="Ví dụ: 2026-2027"
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Trạng thái</label>
+        <select name="status" [(ngModel)]="form.status">
+          <option value="ACTIVE">Đang hoạt động</option>
+          <option value="INACTIVE">Ngừng hoạt động</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Mô tả</label>
+        <textarea
+          name="description"
+          [(ngModel)]="form.description"
+          rows="3"
+          placeholder="Nhập mô tả..."
+        ></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-reset" (click)="closeForm()">
+          Hủy
+        </button>
+        <button type="submit" class="btn-primary">
+          {{ editingId ? 'Lưu thay đổi' : 'Thêm lớp' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

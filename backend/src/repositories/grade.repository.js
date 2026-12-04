@@ -6,6 +6,7 @@ const getAll = async (filters = {}) => {
         SELECT
             g.*,
             s.student_code,
+            u.full_name AS full_name,
             u.full_name AS student_name,
             sub.subject_code,
             sub.subject_name,
@@ -21,6 +22,7 @@ const getAll = async (filters = {}) => {
         LEFT JOIN semesters sem ON g.semester_id = sem.id
         WHERE 1 = 1
     `;
+
     const params = [];
 
     if (filters.student_id) {
@@ -39,7 +41,14 @@ const getAll = async (filters = {}) => {
     }
 
     if (filters.search) {
-        sql += ' AND (s.student_code LIKE ? OR u.full_name LIKE ? OR sub.subject_name LIKE ?)';
+        sql += `
+            AND (
+                s.student_code LIKE ?
+                OR u.full_name LIKE ?
+                OR sub.subject_name LIKE ?
+            )
+        `;
+
         const keyword = `%${filters.search}%`;
         params.push(keyword, keyword, keyword);
     }
@@ -52,9 +61,27 @@ const getAll = async (filters = {}) => {
 
 const getById = async (id) => {
     const [rows] = await pool.execute(
-        'SELECT * FROM grades WHERE id = ?',
+        `SELECT
+            g.*,
+            s.student_code,
+            u.full_name AS full_name,
+            u.full_name AS student_name,
+            sub.subject_code,
+            sub.subject_name,
+            t.teacher_code,
+            tu.full_name AS teacher_name,
+            sem.semester_name
+         FROM grades g
+         JOIN students s ON g.student_id = s.id
+         LEFT JOIN users u ON s.user_id = u.id
+         JOIN subjects sub ON g.subject_id = sub.id
+         LEFT JOIN teachers t ON g.teacher_id = t.id
+         LEFT JOIN users tu ON t.user_id = tu.id
+         LEFT JOIN semesters sem ON g.semester_id = sem.id
+         WHERE g.id = ?`,
         [id]
     );
+
     return rows[0] || null;
 };
 
@@ -79,6 +106,7 @@ const create = async (data) => {
             data.remarks || null
         ]
     );
+
     return result.insertId;
 };
 
@@ -99,12 +127,12 @@ const update = async (id, data) => {
             data.attendance_score ?? null,
             data.midterm_score ?? null,
             data.final_score ?? null,
-            data.total_score ?? null,
             data.letter_grade || null,
             data.remarks || null,
             id
         ]
     );
+
     return result.affectedRows > 0;
 };
 
@@ -113,6 +141,7 @@ const remove = async (id) => {
         'DELETE FROM grades WHERE id = ?',
         [id]
     );
+
     return result.affectedRows > 0;
 };
 
