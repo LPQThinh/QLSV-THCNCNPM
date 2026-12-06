@@ -1,72 +1,119 @@
 
 const { pool } = require('../config/database');
 
-const findAll = async (options = {}) => {
-    const {
-        keyword = '',
-        facultyId = '',
-        classId = '',
-        page = 1,
-        limit = 10
-    } = options;
+const buildAccessCondition = (user = {}) => {
+    if (user.role === 'STUDENT') {
+        return {
+            sql: ' AND s.user_id = ?',
+            params: [user.id]
+        };
+    }
 
-    let sql = `
-        SELECT
-            s.id, s.student_code, s.user_id,
-            u.username, u.full_name, u.email, u.phone,
-            s.date_of_birth, s.gender, s.address,
-            s.enrollment_date, s.status, s.class_id,
-            c.class_code, c.class_name, c.academic_year,
-            f.id AS faculty_id, f.faculty_code, f.faculty_name
-        FROM students s
-        LEFT JOIN users u ON s.user_id = u.id
-        LEFT JOIN classes c ON s.class_id = c.id
-        LEFT JOIN faculties f ON c.faculty_id = f.id
-        WHERE 1 = 1
-    `;
+    if (user.role === 'TEACHER') {
+        return {
+            sql: `
+                AND EXISTS (
+                    SELECT 1
+                    FROM teachers t
+                    JOIN teaching_assignments ta
+                        ON ta.teacher_id = t.id
+                    WHERE t.user_id = ?
+                      AND ta.class_id = s.class_id
+                )
+            `,
+            params: [user.id]
+        };
+    }
 
+    return { sql: '', params: [] };
+};
+
+const buildFilters = (options = {}) => {
+    let sql = '';
     const params = [];
 
-    if (keyword.trim()) {
+    if (options.keyword?.trim()) {
         sql += ` AND (
             s.student_code LIKE ?
             OR u.full_name LIKE ?
             OR u.email LIKE ?
             OR u.username LIKE ?
         )`;
-        const value = `%${keyword.trim()}%`;
+
+        const value = `%${options.keyword.trim()}%`;
         params.push(value, value, value, value);
     }
 
-    if (facultyId) {
+    if (options.facultyId) {
         sql += ' AND f.id = ?';
-        params.push(facultyId);
+        params.push(options.facultyId);
     }
 
-    if (classId) {
+    if (options.classId) {
         sql += ' AND s.class_id = ?';
-        params.push(classId);
+        params.push(options.classId);
     }
+
+    return { sql, params };
+};
+
+const findAll = async (options = {}, user = {}) => {
+    const page = Number(options.page) || 1;
+    const limit = Number(options.limit) || 10;
+    const offset = (page - 1) * limit;
+
+    const access = buildAccessCondition(user);
+    const filters = buildFilters(options);
+
+    const whereSql = access.sql + filters.sql;
+    const whereParams = [...access.params, ...filters.params];
 
     const [countRows] = await pool.execute(
-        `SELECT COUNT(*) AS total
-         FROM students s
-         LEFT JOIN users u ON s.user_id = u.id
-         LEFT JOIN classes c ON s.class_id = c.id
-         LEFT JOIN faculties f ON c.faculty_id = f.id
-         WHERE 1 = 1
-         ${keyword.trim() ? 'AND (s.student_code LIKE ? OR u.full_name LIKE ? OR u.email LIKE ? OR u.username LIKE ?)' : ''}
-         ${facultyId ? 'AND f.id = ?' : ''}
-         ${classId ? 'AND s.class_id = ?' : ''}`,
-        params
+        `
+        SELECT COUNT(*) AS total
+        FROM students s
+        LEFT JOIN users u ON s.user_id = u.id
+        LEFT JOIN classes c ON s.class_id = c.id
+        LEFT JOIN faculties f ON c.faculty_id = f.id
+        WHERE 1 = 1 ${whereSql}
+        `,
+        whereParams
     );
 
     const total = Number(countRows[0].total);
-    const offset = (page - 1) * limit;
 
-    sql += ' ORDER BY s.id DESC LIMIT ? OFFSET ?';
-
-    const [rows] = await pool.execute(sql, [...params, limit, offset]);
+    const [rows] = await pool.execute(
+        `
+        SELECT
+            s.id,
+            s.student_code,
+            s.user_id,
+            u.username,
+            u.full_name,
+            u.email,
+            u.phone,
+            s.date_of_birth,
+            s.gender,
+            s.address,
+            s.enrollment_date,
+            s.status,
+            s.class_id,
+            c.class_code,
+            c.class_name,
+            c.academic_year,
+            f.id AS faculty_id,
+            f.faculty_code,
+            f.faculty_name
+        FROM students s
+        LEFT JOIN users u ON s.user_id = u.id
+        LEFT JOIN classes c ON s.class_id = c.id
+        LEFT JOIN faculties f ON c.faculty_id = f.id
+        WHERE 1 = 1 ${whereSql}
+        ORDER BY s.id DESC
+        LIMIT ? OFFSET ?
+        `,
+        [...whereParams, limit, offset]
+    );
 
     return {
         data: rows,
@@ -79,24 +126,40 @@ const findAll = async (options = {}) => {
     };
 };
 
-const findById = async (id) => {
-    const [rows] = await pool.execute(`
+const findById = async (id, user = {}) => {
+    const access = buildAccessCondition(user);
+
+    const [rows] = await pool.execute(
+        `
         SELECT
-            s.id, s.student_code, s.user_id,
-            u.username, u.full_name, u.email, u.phone,
-            s.date_of_birth, s.gender, s.address,
-            s.enrollment_date, s.status, s.class_id,
-            c.class_code, c.class_name,
-            f.id AS faculty_id, f.faculty_name
+            s.id,
+            s.student_code,
+            s.user_id,
+            u.username,
+            u.full_name,
+            u.email,
+            u.phone,
+            s.date_of_birth,
+            s.gender,
+            s.address,
+            s.enrollment_date,
+            s.status,
+            s.class_id,
+            c.class_code,
+            c.class_name,
+            f.id AS faculty_id,
+            f.faculty_name
         FROM students s
         LEFT JOIN users u ON s.user_id = u.id
         LEFT JOIN classes c ON s.class_id = c.id
         LEFT JOIN faculties f ON c.faculty_id = f.id
-        WHERE s.id = ?
+        WHERE s.id = ? ${access.sql}
         LIMIT 1
-    `, [id]);
+        `,
+        [id, ...access.params]
+    );
 
-    return rows[0];
+    return rows[0] || null;
 };
 
 const findClasses = async () => {
@@ -105,6 +168,7 @@ const findClasses = async () => {
         FROM classes
         ORDER BY class_name
     `);
+
     return rows;
 };
 
@@ -114,6 +178,7 @@ const findFaculties = async () => {
         FROM faculties
         ORDER BY faculty_name
     `);
+
     return rows;
 };
 
@@ -123,33 +188,39 @@ const create = async (data) => {
     try {
         await connection.beginTransaction();
 
-        const [userResult] = await connection.execute(`
+        const [userResult] = await connection.execute(
+            `
             INSERT INTO users
                 (username, password_hash, full_name, email, phone, role, status)
             VALUES (?, ?, ?, ?, ?, 'STUDENT', 'ACTIVE')
-        `, [
-            data.student_code.trim(),
-            data.password_hash,
-            data.full_name.trim(),
-            data.email?.trim() || null,
-            data.phone?.trim() || null
-        ]);
+            `,
+            [
+                data.student_code.trim(),
+                data.password_hash,
+                data.full_name.trim(),
+                data.email?.trim() || null,
+                data.phone?.trim() || null
+            ]
+        );
 
-        const [studentResult] = await connection.execute(`
+        const [studentResult] = await connection.execute(
+            `
             INSERT INTO students
                 (student_code, user_id, class_id, date_of_birth,
                  gender, address, enrollment_date, status)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        `, [
-            data.student_code.trim(),
-            userResult.insertId,
-            data.class_id,
-            data.date_of_birth || null,
-            data.gender || 'OTHER',
-            data.address || null,
-            data.enrollment_date || null,
-            data.status || 'ACTIVE'
-        ]);
+            `,
+            [
+                data.student_code.trim(),
+                userResult.insertId,
+                data.class_id,
+                data.date_of_birth || null,
+                data.gender || 'OTHER',
+                data.address || null,
+                data.enrollment_date || null,
+                data.status || 'ACTIVE'
+            ]
+        );
 
         await connection.commit();
         return studentResult.insertId;
@@ -179,19 +250,23 @@ const update = async (id, data) => {
         const userId = rows[0].user_id;
 
         if (userId) {
-            await connection.execute(`
+            await connection.execute(
+                `
                 UPDATE users
                 SET full_name = ?, email = ?, phone = ?
                 WHERE id = ?
-            `, [
-                data.full_name.trim(),
-                data.email?.trim() || null,
-                data.phone?.trim() || null,
-                userId
-            ]);
+                `,
+                [
+                    data.full_name.trim(),
+                    data.email?.trim() || null,
+                    data.phone?.trim() || null,
+                    userId
+                ]
+            );
         }
 
-        await connection.execute(`
+        await connection.execute(
+            `
             UPDATE students
             SET student_code = ?,
                 class_id = ?,
@@ -201,16 +276,18 @@ const update = async (id, data) => {
                 enrollment_date = ?,
                 status = ?
             WHERE id = ?
-        `, [
-            data.student_code.trim(),
-            data.class_id,
-            data.date_of_birth || null,
-            data.gender || 'OTHER',
-            data.address || null,
-            data.enrollment_date || null,
-            data.status || 'ACTIVE',
-            id
-        ]);
+            `,
+            [
+                data.student_code.trim(),
+                data.class_id,
+                data.date_of_birth || null,
+                data.gender || 'OTHER',
+                data.address || null,
+                data.enrollment_date || null,
+                data.status || 'ACTIVE',
+                id
+            ]
+        );
 
         await connection.commit();
         return 1;
@@ -227,6 +304,7 @@ const remove = async (id) => {
         'DELETE FROM students WHERE id = ?',
         [id]
     );
+
     return result.affectedRows;
 };
 

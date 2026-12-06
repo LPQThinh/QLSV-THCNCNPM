@@ -3,7 +3,11 @@ const studentService = require('../services/student.service');
 
 const getAllStudents = async (req, res) => {
     try {
-        const result = await studentService.getAllStudents(req.query);
+        const result = await studentService.getAllStudents(
+            req.query,
+            req.user
+        );
+
         res.status(200).json({
             message: 'Lấy danh sách sinh viên thành công',
             ...result
@@ -15,10 +19,15 @@ const getAllStudents = async (req, res) => {
 
 const getStudentById = async (req, res) => {
     try {
-        const student = await studentService.getStudentById(req.params.id);
+        const student = await studentService.getStudentById(
+            req.params.id,
+            req.user
+        );
+
         res.status(200).json({ data: student });
     } catch (error) {
-        res.status(404).json({ message: error.message });
+        const status = error.message.includes('quyền') ? 403 : 404;
+        res.status(status).json({ message: error.message });
     }
 };
 
@@ -41,6 +50,7 @@ const getFaculties = async (req, res) => {
 const createStudent = async (req, res) => {
     try {
         const student = await studentService.createStudent(req.body);
+
         res.status(201).json({
             message: 'Thêm sinh viên thành công',
             data: student
@@ -56,6 +66,7 @@ const updateStudent = async (req, res) => {
             req.params.id,
             req.body
         );
+
         res.json({
             message: 'Cập nhật sinh viên thành công',
             data: student

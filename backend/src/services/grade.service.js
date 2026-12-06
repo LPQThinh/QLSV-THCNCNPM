@@ -1,9 +1,12 @@
-
 const repository = require('../repositories/grade.repository');
 
-const getAll = (filters) => repository.getAll(filters);
+const getAll = (filters, user) => {
+    return repository.getAll(filters, user);
+};
 
-const getById = (id) => repository.getById(id);
+const getById = (id, user) => {
+    return repository.getById(id, user);
+};
 
 const validateScore = (value, field) => {
     if (value === undefined || value === null || value === '') {
@@ -25,7 +28,6 @@ const validate = (data) => {
     validateScore(data.attendance_score, 'Điểm chuyên cần');
     validateScore(data.midterm_score, 'Điểm giữa kỳ');
     validateScore(data.final_score, 'Điểm cuối kỳ');
-    validateScore(data.total_score, 'Điểm tổng kết');
 };
 
 const create = async (data) => {
@@ -38,6 +40,14 @@ const update = async (id, data) => {
     return repository.update(id, data);
 };
 
-const remove = (id) => repository.remove(id);
+const remove = (id) => {
+    return repository.remove(id);
+};
 
-module.exports = { getAll, getById, create, update, remove };
+module.exports = {
+    getAll,
+    getById,
+    create,
+    update,
+    remove
+};

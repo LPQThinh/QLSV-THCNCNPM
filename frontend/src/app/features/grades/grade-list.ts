@@ -1,8 +1,15 @@
-
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ChangeDetectorRef
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpHeaders,
+  HttpParams
+} from '@angular/common/http';
 
 interface Grade {
   id: number;
@@ -15,7 +22,6 @@ interface Grade {
   attendance_score: number | null;
   midterm_score: number | null;
   final_score: number | null;
-  total_score?: number | null;
   remarks: string | null;
 }
 
@@ -66,9 +72,49 @@ export class GradeList implements OnInit {
 
   ngOnInit(): void {
     this.getRole();
-    this.loadStudents();
-    this.loadSubjects();
+
+    if (this.isAdmin) {
+      this.loadStudents();
+      this.loadSubjects();
+    }
+
     this.loadGrades();
+  }
+
+  get isAdmin(): boolean {
+    return this.role === 'ADMIN';
+  }
+
+  get isTeacher(): boolean {
+    return this.role === 'TEACHER';
+  }
+
+  get isStudent(): boolean {
+    return this.role === 'STUDENT';
+  }
+
+  get pageTitle(): string {
+    if (this.isTeacher) {
+      return 'Kết quả học tập các lớp phụ trách';
+    }
+
+    if (this.isStudent) {
+      return 'Kết quả học tập của tôi';
+    }
+
+    return 'Quản lý điểm';
+  }
+
+  get pageDescription(): string {
+    if (this.isTeacher) {
+      return 'Theo dõi điểm của sinh viên thuộc các lớp và môn học được phân công';
+    }
+
+    if (this.isStudent) {
+      return 'Xem điểm các môn học và kết quả học tập của bạn';
+    }
+
+    return 'Quản lý và theo dõi kết quả học tập của sinh viên';
   }
 
   private getHeaders(): HttpHeaders {
@@ -80,57 +126,19 @@ export class GradeList implements OnInit {
   }
 
   private getRole(): void {
-    const userData =
-      localStorage.getItem('user') ||
-      localStorage.getItem('currentUser') ||
-      localStorage.getItem('authUser');
+    try {
+      const userData = localStorage.getItem('user');
 
-    if (userData) {
-      try {
-        const user = JSON.parse(userData);
-
-        this.role = String(
-          user.role ||
-          user.role_name ||
-          user.user_role ||
-          ''
-        ).toUpperCase();
-
-        if (this.role.includes('ADMIN')) {
-          this.role = 'ADMIN';
-        } else if (this.role.includes('TEACHER')) {
-          this.role = 'TEACHER';
-        } else if (this.role.includes('STUDENT')) {
-          this.role = 'STUDENT';
-        }
-      } catch {
+      if (!userData) {
         this.role = '';
+        return;
       }
+
+      const user = JSON.parse(userData);
+      this.role = String(user.role || '').toUpperCase();
+    } catch {
+      this.role = '';
     }
-
-    if (!this.role) {
-      const token = localStorage.getItem('token');
-
-      if (token) {
-        try {
-          const payload = JSON.parse(
-            atob(token.split('.')[1])
-          );
-
-          this.role = String(
-            payload.role ||
-            payload.role_name ||
-            ''
-          ).toUpperCase();
-        } catch {
-          this.role = '';
-        }
-      }
-    }
-  }
-
-  get isAdmin(): boolean {
-    return this.role === 'ADMIN';
   }
 
   private emptyForm(): any {
@@ -144,7 +152,7 @@ export class GradeList implements OnInit {
     };
   }
 
-  private getData(response: any, key: string): any[] {
+  private getData(response: any): any[] {
     if (Array.isArray(response)) {
       return response;
     }
@@ -153,12 +161,8 @@ export class GradeList implements OnInit {
       return response.data;
     }
 
-    if (Array.isArray(response?.[key])) {
-      return response[key];
-    }
-
-    if (Array.isArray(response?.data?.[key])) {
-      return response.data[key];
+    if (Array.isArray(response?.grades)) {
+      return response.grades;
     }
 
     return [];
@@ -217,21 +221,29 @@ export class GradeList implements OnInit {
       }
     ).subscribe({
       next: (response) => {
-        const data = this.getData(response, 'grades');
+        const data = this.getData(response);
+
         this.grades = this.normalizeGrades(data);
         this.loading = false;
+
         this.cdr.detectChanges();
       },
       error: (error) => {
         console.error('Lỗi tải danh sách điểm:', error);
+
         this.grades = [];
         this.loading = false;
+
         this.cdr.detectChanges();
       }
     });
   }
 
   loadStudents(): void {
+    if (!this.isAdmin) {
+      return;
+    }
+
     this.http.get<any>(
       `${this.apiUrl}/students`,
       {
@@ -239,7 +251,7 @@ export class GradeList implements OnInit {
       }
     ).subscribe({
       next: (response) => {
-        const data = this.getData(response, 'students');
+        const data = this.getData(response);
 
         this.students = data.map((item: any) => ({
           id: item.id,
@@ -248,6 +260,7 @@ export class GradeList implements OnInit {
         }));
 
         this.grades = this.normalizeGrades(this.grades);
+
         this.cdr.detectChanges();
       },
       error: (error) => {
@@ -257,6 +270,10 @@ export class GradeList implements OnInit {
   }
 
   loadSubjects(): void {
+    if (!this.isAdmin) {
+      return;
+    }
+
     this.http.get<any>(
       `${this.apiUrl}/subjects`,
       {
@@ -264,7 +281,8 @@ export class GradeList implements OnInit {
       }
     ).subscribe({
       next: (response) => {
-        this.subjects = this.getData(response, 'subjects');
+        this.subjects = this.getData(response);
+
         this.cdr.detectChanges();
       },
       error: (error) => {

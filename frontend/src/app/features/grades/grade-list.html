@@ -1,10 +1,9 @@
-
 <div class="page-container">
 
   <div class="page-header">
     <div>
-      <h2>Quản lý điểm</h2>
-      <p>Quản lý và theo dõi kết quả học tập của sinh viên</p>
+      <h2>{{ pageTitle }}</h2>
+      <p>{{ pageDescription }}</p>
     </div>
 
     <button
@@ -24,6 +23,7 @@
     />
 
     <select
+      *ngIf="isAdmin"
       [(ngModel)]="subjectId"
       (change)="filterBySubject()">
       <option value="">Tất cả môn học</option>
@@ -35,7 +35,9 @@
       </option>
     </select>
 
-    <button class="btn-search" (click)="search()">
+    <button
+      class="btn-search"
+      (click)="search()">
       Tìm kiếm
     </button>
   </div>
@@ -70,7 +72,9 @@
 
         <tr *ngFor="let grade of grades; let i = index">
           <td>{{ i + 1 }}</td>
+
           <td>{{ grade.student_code }}</td>
+
           <td>{{ grade.full_name }}</td>
 
           <td>
@@ -78,7 +82,9 @@
           </td>
 
           <td>{{ grade.attendance_score ?? '-' }}</td>
+
           <td>{{ grade.midterm_score ?? '-' }}</td>
+
           <td>{{ grade.final_score ?? '-' }}</td>
 
           <td class="action-buttons">
@@ -112,7 +118,7 @@
 
 <!-- MODAL THÊM / SỬA ĐIỂM -->
 
-<div class="modal-overlay" *ngIf="showModal">
+<div class="modal-overlay" *ngIf="showModal && isAdmin">
   <div class="modal">
 
     <div class="modal-header">

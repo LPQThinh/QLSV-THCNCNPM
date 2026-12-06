@@ -418,3 +418,44 @@ UNION ALL SELECT 'academic_years', COUNT(*) FROM academic_years
 UNION ALL SELECT 'semesters', COUNT(*) FROM semesters
 UNION ALL SELECT 'teaching_assignments', COUNT(*) FROM teaching_assignments
 UNION ALL SELECT 'grades', COUNT(*) FROM grades;
+
+-- =====================================================
+-- 18. TAI KHOAN DEMO TEACHER VA STUDENT
+-- Teacher: teacher / teacher123
+-- Student: student / student123
+-- =====================================================
+INSERT INTO users (username, password_hash, full_name, email, phone, role, status)
+VALUES
+('teacher', '$2b$10$GuH.wpfFioqTAUl6Q4FuYOG3AiNrQu0p8ymCc4.GDyXkB/FNCMHl2', 'Giảng viên Demo', 'teacher@qlsv.com', '0909000001', 'TEACHER', 'ACTIVE'),
+('student', '$2b$10$0EJ6QdDfuGYS7cFabeUwBu1ZSMeGUL8O0krUA./iGS3svfeRtxkd2', 'Sinh viên Demo', 'student@qlsv.com', '0919000001', 'STUDENT', 'ACTIVE')
+ON DUPLICATE KEY UPDATE
+    password_hash = VALUES(password_hash),
+    full_name = VALUES(full_name),
+    role = VALUES(role),
+    status = VALUES(status);
+
+-- Tao ho so giang vien va lien ket voi tai khoan teacher
+INSERT INTO teachers (teacher_code, user_id, faculty_id, degree, specialization, hire_date, status)
+SELECT 'GV_DEMO', u.id, f.id, 'Thạc sĩ', 'Công nghệ thông tin', '2026-01-01', 'ACTIVE'
+FROM users u
+JOIN faculties f ON f.faculty_code = 'CNTT'
+WHERE u.username = 'teacher'
+ON DUPLICATE KEY UPDATE
+    user_id = VALUES(user_id),
+    faculty_id = VALUES(faculty_id),
+    status = VALUES(status);
+
+-- Tao ho so sinh vien va lien ket voi tai khoan student
+INSERT INTO students (student_code, user_id, class_id, date_of_birth, gender, address, enrollment_date, status)
+SELECT 'SV_DEMO', u.id, c.id, '2005-01-01', 'OTHER', 'Việt Nam', '2026-09-01', 'ACTIVE'
+FROM users u
+JOIN classes c ON c.class_code = 'CNTT01'
+WHERE u.username = 'student'
+ON DUPLICATE KEY UPDATE
+    user_id = VALUES(user_id),
+    class_id = VALUES(class_id),
+    status = VALUES(status);
+
+SELECT username, full_name, role, status
+FROM users
+WHERE username IN ('teacher', 'student');
