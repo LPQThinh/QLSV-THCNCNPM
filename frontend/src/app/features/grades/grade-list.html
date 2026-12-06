@@ -1,5 +1,5 @@
-<div class="page-container">
 
+<div class="grade-page">
   <div class="page-header">
     <div>
       <h2>{{ pageTitle }}</h2>
@@ -9,311 +9,289 @@
     <button
       *ngIf="isAdmin"
       class="btn-primary"
+      type="button"
       (click)="openAddModal()">
       + Thêm điểm
     </button>
   </div>
 
-  <div class="filter-container">
-    <input
-      type="text"
-      placeholder="Tìm mã sinh viên, họ tên hoặc môn học..."
-      [(ngModel)]="keyword"
-      (keyup.enter)="search()"
-    />
-
-    <select
-      *ngIf="isAdmin"
-      [(ngModel)]="subjectId"
-      (change)="filterBySubject()">
-      <option value="">Tất cả môn học</option>
-
-      <option
-        *ngFor="let subject of subjects"
-        [value]="subject.id">
-        {{ subject.subject_code }} - {{ subject.subject_name }}
-      </option>
-    </select>
-
-    <button
-      class="btn-search"
-      (click)="search()">
-      Tìm kiếm
-    </button>
-  </div>
-
-  <div class="table-container">
-    <table>
-      <thead>
-        <tr>
-          <th>STT</th>
-          <th>Mã sinh viên</th>
-          <th>Họ và tên</th>
-          <th>Môn học</th>
-          <th>Chuyên cần</th>
-          <th>Giữa kỳ</th>
-          <th>Cuối kỳ</th>
-          <th>Thao tác</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        <tr *ngIf="loading">
-          <td colspan="8" class="text-center">
-            Đang tải dữ liệu...
-          </td>
-        </tr>
-
-        <tr *ngIf="!loading && grades.length === 0">
-          <td colspan="8" class="text-center">
-            Không có dữ liệu điểm
-          </td>
-        </tr>
-
-        <tr *ngFor="let grade of grades; let i = index">
-          <td>{{ i + 1 }}</td>
-
-          <td>{{ grade.student_code }}</td>
-
-          <td>{{ grade.full_name }}</td>
-
-          <td>
-            {{ grade.subject_code }} - {{ grade.subject_name }}
-          </td>
-
-          <td>{{ grade.attendance_score ?? '-' }}</td>
-
-          <td>{{ grade.midterm_score ?? '-' }}</td>
-
-          <td>{{ grade.final_score ?? '-' }}</td>
-
-          <td class="action-buttons">
-            <button
-              class="btn-view"
-              (click)="viewGrade(grade)">
-              Xem
-            </button>
-
-            <button
-              *ngIf="isAdmin"
-              class="btn-edit"
-              (click)="openEditModal(grade)">
-              Sửa
-            </button>
-
-            <button
-              *ngIf="isAdmin"
-              class="btn-delete"
-              (click)="deleteGrade(grade)">
-              Xóa
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-</div>
-
-
-<!-- MODAL THÊM / SỬA ĐIỂM -->
-
-<div class="modal-overlay" *ngIf="showModal && isAdmin">
-  <div class="modal">
-
-    <div class="modal-header">
-      <h3>
-        {{ isEditing ? 'Cập nhật điểm' : 'Thêm điểm mới' }}
-      </h3>
-
-      <button
-        class="btn-close"
-        type="button"
-        (click)="closeModal()">
-        ×
-      </button>
-    </div>
-
-    <form (ngSubmit)="saveGrade()">
-
-      <div class="form-group">
-        <label>Sinh viên</label>
-
-        <select
-          name="student_id"
-          [(ngModel)]="form.student_id"
-          required>
-          <option value="">-- Chọn sinh viên --</option>
-
-          <option
-            *ngFor="let student of students"
-            [value]="student.id">
-            {{ student.student_code }} - {{ student.full_name }}
-          </option>
-        </select>
+  <div class="filter-card">
+    <div class="filter-grid">
+      <div class="filter-item search-item">
+        <label>Tìm kiếm</label>
+        <input
+          type="text"
+          [(ngModel)]="keyword"
+          (keyup.enter)="search()"
+          [placeholder]="isStudent ? 'Tìm theo môn học' : 'Mã sinh viên, họ tên hoặc môn học'">
       </div>
 
-      <div class="form-group">
+      <div class="filter-item" *ngIf="isAdmin">
         <label>Môn học</label>
-
-        <select
-          name="subject_id"
-          [(ngModel)]="form.subject_id"
-          required>
-          <option value="">-- Chọn môn học --</option>
-
-          <option
-            *ngFor="let subject of subjects"
-            [value]="subject.id">
+        <select [(ngModel)]="subjectId" (change)="filterBySubject()">
+          <option value="">Tất cả môn học</option>
+          <option *ngFor="let subject of subjects" [value]="subject.id">
             {{ subject.subject_code }} - {{ subject.subject_name }}
           </option>
         </select>
       </div>
 
-      <div class="form-group">
-        <label>Điểm chuyên cần</label>
+      <div class="filter-actions">
+        <button class="btn-primary" type="button" (click)="search()">Tìm kiếm</button>
+        <button
+          class="btn-light"
+          type="button"
+          (click)="keyword = ''; subjectId = ''; search()">
+          Đặt lại
+        </button>
+      </div>
+    </div>
+  </div>
 
-        <input
-          type="number"
-          name="attendance_score"
-          [(ngModel)]="form.attendance_score"
-          min="0"
-          max="10"
-          step="0.1"
-          placeholder="Nhập điểm chuyên cần"
-          required
-        />
+  <div class="table-card">
+    <div class="table-heading">
+      <h3>Danh sách kết quả học tập</h3>
+      <span>Tổng số: {{ grades.length }} kết quả</span>
+    </div>
+
+    <div class="loading" *ngIf="loading">Đang tải dữ liệu...</div>
+
+    <div class="table-responsive" *ngIf="!loading">
+      <table>
+        <thead>
+          <tr>
+            <th>STT</th>
+            <th>Mã sinh viên</th>
+            <th>Họ và tên</th>
+            <th>Môn học</th>
+            <th>Chuyên cần</th>
+            <th>Giữa kỳ</th>
+            <th>Cuối kỳ</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let grade of grades; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td class="student-code">{{ grade.student_code || '—' }}</td>
+            <td>{{ grade.full_name || 'Chưa có thông tin' }}</td>
+            <td>{{ grade.subject_code }} - {{ grade.subject_name }}</td>
+            <td>{{ grade.attendance_score ?? '—' }}</td>
+            <td>{{ grade.midterm_score ?? '—' }}</td>
+            <td>{{ grade.final_score ?? '—' }}</td>
+            <td>
+              <div class="actions">
+                <button
+                  class="btn-view"
+                  type="button"
+                  (click)="viewGrade(grade)">
+                  Xem
+                </button>
+
+                <button
+                  *ngIf="isAdmin"
+                  class="btn-edit"
+                  type="button"
+                  (click)="openEditModal(grade)">
+                  Sửa
+                </button>
+
+                <button
+                  *ngIf="isAdmin"
+                  class="btn-delete"
+                  type="button"
+                  (click)="deleteGrade(grade)">
+                  Xóa
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="grades.length === 0">
+            <td colspan="8" class="empty">Không có dữ liệu điểm.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL THÊM / SỬA ĐIỂM -->
+  <div class="modal-overlay" *ngIf="showModal && isAdmin">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>
+          {{ isEditing ? 'Cập nhật điểm' : 'Thêm điểm mới' }}
+        </h3>
+
+        <button
+          class="btn-close"
+          type="button"
+          (click)="closeModal()">
+          ×
+        </button>
       </div>
 
-      <div class="form-group">
-        <label>Điểm giữa kỳ</label>
+      <form (ngSubmit)="saveGrade()">
+        <div class="form-group">
+          <label>Sinh viên</label>
+          <select
+            name="student_id"
+            [(ngModel)]="form.student_id"
+            required>
+            <option value="">-- Chọn sinh viên --</option>
+            <option
+              *ngFor="let student of students"
+              [value]="student.id">
+              {{ student.student_code }} - {{ student.full_name }}
+            </option>
+          </select>
+        </div>
 
-        <input
-          type="number"
-          name="midterm_score"
-          [(ngModel)]="form.midterm_score"
-          min="0"
-          max="10"
-          step="0.1"
-          placeholder="Nhập điểm giữa kỳ"
-          required
-        />
+        <div class="form-group">
+          <label>Môn học</label>
+          <select
+            name="subject_id"
+            [(ngModel)]="form.subject_id"
+            required>
+            <option value="">-- Chọn môn học --</option>
+            <option
+              *ngFor="let subject of subjects"
+              [value]="subject.id">
+              {{ subject.subject_code }} - {{ subject.subject_name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Điểm chuyên cần</label>
+          <input
+            type="number"
+            name="attendance_score"
+            [(ngModel)]="form.attendance_score"
+            min="0"
+            max="10"
+            step="0.1"
+            placeholder="Nhập điểm chuyên cần"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Điểm giữa kỳ</label>
+          <input
+            type="number"
+            name="midterm_score"
+            [(ngModel)]="form.midterm_score"
+            min="0"
+            max="10"
+            step="0.1"
+            placeholder="Nhập điểm giữa kỳ"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Điểm cuối kỳ</label>
+          <input
+            type="number"
+            name="final_score"
+            [(ngModel)]="form.final_score"
+            min="0"
+            max="10"
+            step="0.1"
+            placeholder="Nhập điểm cuối kỳ"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Nhận xét</label>
+          <textarea
+            name="remarks"
+            [(ngModel)]="form.remarks"
+            rows="3"
+            placeholder="Nhập nhận xét (nếu có)">
+          </textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn-cancel"
+            (click)="closeModal()">
+            Hủy
+          </button>
+
+          <button type="submit" class="btn-primary">
+            {{ isEditing ? 'Cập nhật' : 'Lưu điểm' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL XEM CHI TIẾT ĐIỂM -->
+  <div
+    class="modal-overlay"
+    *ngIf="showDetailModal && selectedGrade">
+
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Chi tiết điểm</h3>
+
+        <button
+          class="btn-close"
+          type="button"
+          (click)="closeDetailModal()">
+          ×
+        </button>
       </div>
 
-      <div class="form-group">
-        <label>Điểm cuối kỳ</label>
+      <div class="detail-content">
+        <div class="detail-row">
+          <span>Mã sinh viên:</span>
+          <strong>{{ selectedGrade.student_code }}</strong>
+        </div>
 
-        <input
-          type="number"
-          name="final_score"
-          [(ngModel)]="form.final_score"
-          min="0"
-          max="10"
-          step="0.1"
-          placeholder="Nhập điểm cuối kỳ"
-          required
-        />
-      </div>
+        <div class="detail-row">
+          <span>Họ và tên:</span>
+          <strong>{{ selectedGrade.full_name }}</strong>
+        </div>
 
-      <div class="form-group">
-        <label>Nhận xét</label>
+        <div class="detail-row">
+          <span>Môn học:</span>
+          <strong>
+            {{ selectedGrade.subject_code }} - {{ selectedGrade.subject_name }}
+          </strong>
+        </div>
 
-        <textarea
-          name="remarks"
-          [(ngModel)]="form.remarks"
-          rows="3"
-          placeholder="Nhập nhận xét (nếu có)">
-        </textarea>
+        <div class="detail-row">
+          <span>Điểm chuyên cần:</span>
+          <strong>{{ selectedGrade.attendance_score ?? '-' }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Điểm giữa kỳ:</span>
+          <strong>{{ selectedGrade.midterm_score ?? '-' }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Điểm cuối kỳ:</span>
+          <strong>{{ selectedGrade.final_score ?? '-' }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Nhận xét:</span>
+          <strong>{{ selectedGrade.remarks || 'Không có' }}</strong>
+        </div>
       </div>
 
       <div class="modal-footer">
         <button
           type="button"
           class="btn-cancel"
-          (click)="closeModal()">
-          Hủy
-        </button>
-
-        <button
-          type="submit"
-          class="btn-primary">
-          {{ isEditing ? 'Cập nhật' : 'Lưu điểm' }}
+          (click)="closeDetailModal()">
+          Đóng
         </button>
       </div>
-
-    </form>
-  </div>
-</div>
-
-
-<!-- MODAL XEM CHI TIẾT ĐIỂM -->
-
-<div
-  class="modal-overlay"
-  *ngIf="showDetailModal && selectedGrade">
-
-  <div class="modal">
-
-    <div class="modal-header">
-      <h3>Chi tiết điểm</h3>
-
-      <button
-        class="btn-close"
-        type="button"
-        (click)="closeDetailModal()">
-        ×
-      </button>
     </div>
-
-    <div class="detail-content">
-
-      <div class="detail-row">
-        <span>Mã sinh viên:</span>
-        <strong>{{ selectedGrade.student_code }}</strong>
-      </div>
-
-      <div class="detail-row">
-        <span>Họ và tên:</span>
-        <strong>{{ selectedGrade.full_name }}</strong>
-      </div>
-
-      <div class="detail-row">
-        <span>Môn học:</span>
-        <strong>
-          {{ selectedGrade.subject_code }} - {{ selectedGrade.subject_name }}
-        </strong>
-      </div>
-
-      <div class="detail-row">
-        <span>Điểm chuyên cần:</span>
-        <strong>{{ selectedGrade.attendance_score ?? '-' }}</strong>
-      </div>
-
-      <div class="detail-row">
-        <span>Điểm giữa kỳ:</span>
-        <strong>{{ selectedGrade.midterm_score ?? '-' }}</strong>
-      </div>
-
-      <div class="detail-row">
-        <span>Điểm cuối kỳ:</span>
-        <strong>{{ selectedGrade.final_score ?? '-' }}</strong>
-      </div>
-
-      <div class="detail-row">
-        <span>Nhận xét:</span>
-        <strong>{{ selectedGrade.remarks || 'Không có' }}</strong>
-      </div>
-
-    </div>
-
-    <div class="modal-footer">
-      <button
-        type="button"
-        class="btn-cancel"
-        (click)="closeDetailModal()">
-        Đóng
-      </button>
-    </div>
-
   </div>
 </div>

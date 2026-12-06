@@ -1,37 +1,34 @@
 
-/* GIAO DIỆN CHUNG */
-.page-container {
+/* GIAO DIỆN TRANG ĐIỂM - ĐỒNG BỘ VỚI QUẢN LÝ SINH VIÊN */
+
+.grade-page {
   width: 100%;
   color: #111827;
   font-family: Arial, sans-serif;
 }
 
-.page-container *,
-.grade-modal * {
+.grade-page * {
   box-sizing: border-box;
 }
 
-.page-container button,
-.page-container input,
-.page-container select,
-.page-container textarea,
-.grade-modal button,
-.grade-modal input,
-.grade-modal select {
+.grade-page button,
+.grade-page input,
+.grade-page select,
+.grade-page textarea {
   font-family: Arial, sans-serif;
   font-size: 14px;
 }
 
-.page-container button,
-.grade-modal button {
+.grade-page button {
   border: none;
   border-radius: 7px;
   cursor: pointer;
   transition: background 0.2s;
 }
 
-/* TIÊU ĐỀ */
-.page-container .page-header {
+/* Tiêu đề */
+
+.grade-page .page-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -39,22 +36,22 @@
   margin-bottom: 28px;
 }
 
-.page-container .page-header h2 {
+.grade-page .page-header h2 {
   margin: 0 0 8px;
   font-size: 24px;
   font-weight: 700;
   color: #111827;
 }
 
-.page-container .page-header p {
+.grade-page .page-header p {
   margin: 0;
   font-size: 16px;
   color: #64748b;
 }
 
-/* NÚT */
-.page-container .btn-primary,
-.grade-modal .btn-primary {
+/* Nút */
+
+.grade-page .btn-primary {
   padding: 12px 17px;
   background: #2563eb;
   color: #fff;
@@ -62,32 +59,29 @@
   white-space: nowrap;
 }
 
-.page-container .btn-primary:hover,
-.grade-modal .btn-primary:hover {
+.grade-page .btn-primary:hover {
   background: #1d4ed8;
 }
 
-.page-container .btn-light,
-.grade-modal .btn-light {
+.grade-page .btn-light {
   padding: 12px 17px;
   background: #e2e8f0;
   color: #334155;
+  white-space: nowrap;
 }
 
-.page-container .btn-light:hover,
-.grade-modal .btn-light:hover {
+.grade-page .btn-light:hover {
   background: #cbd5e1;
 }
 
-.page-container button:disabled {
+.grade-page button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-/* TÌM KIẾM VÀ LỌC */
-.page-container .filter-card,
-.page-container .search-card,
-.page-container .filter-section {
+/* Bộ lọc */
+
+.grade-page .filter-card {
   width: 100%;
   padding: 24px;
   margin-bottom: 24px;
@@ -96,35 +90,28 @@
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
 }
 
-.page-container .filter-grid,
-.page-container .search-grid {
+.grade-page .filter-grid {
   display: grid;
   grid-template-columns: minmax(250px, 2fr) minmax(170px, 1fr) auto;
   align-items: end;
   gap: 16px;
 }
 
-.page-container .filter-item,
-.page-container .search-item,
-.page-container .form-group {
+.grade-page .filter-item {
   display: flex;
   flex-direction: column;
   gap: 9px;
   min-width: 0;
 }
 
-.page-container .filter-item label,
-.page-container .search-item label,
-.page-container .form-group label {
+.grade-page .filter-item label {
   font-size: 14px;
   font-weight: 600;
   color: #334155;
 }
 
-.page-container .filter-item input,
-.page-container .filter-item select,
-.page-container .search-item input,
-.page-container .search-item select {
+.grade-page .filter-item input,
+.grade-page .filter-item select {
   width: 100%;
   height: 48px;
   padding: 0 14px;
@@ -135,29 +122,24 @@
   color: #111827;
 }
 
-.page-container .filter-item input:focus,
-.page-container .filter-item select:focus,
-.page-container .search-item input:focus,
-.page-container .search-item select:focus {
+.grade-page .filter-item input:focus,
+.grade-page .filter-item select:focus {
   border-color: #2563eb;
 }
 
-.page-container .filter-actions,
-.page-container .search-actions {
+.grade-page .filter-actions {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.page-container .filter-actions button,
-.page-container .search-actions button {
+.grade-page .filter-actions button {
   height: 48px;
 }
 
-/* DANH SÁCH ĐIỂM */
-.page-container .table-card,
-.page-container .table-container,
-.page-container .grade-table-container {
+/* Bảng kết quả */
+
+.grade-page .table-card {
   width: 100%;
   padding: 24px;
   background: #fff;
@@ -165,8 +147,7 @@
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
 }
 
-.page-container .table-heading,
-.page-container .table-header {
+.grade-page .table-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -175,37 +156,34 @@
   margin-bottom: 20px;
 }
 
-.page-container .table-heading h3,
-.page-container .table-header h3 {
+.grade-page .table-heading h3 {
   margin: 0;
   font-size: 19px;
   font-weight: 700;
   color: #1e293b;
 }
 
-.page-container .table-heading span,
-.page-container .table-header span {
+.grade-page .table-heading span {
   font-size: 15px;
   color: #64748b;
 }
 
-.page-container .table-wrapper,
-.page-container .table-responsive {
+.grade-page .table-responsive {
   width: 100%;
   overflow-x: auto;
 }
 
-.page-container table {
+.grade-page table {
   width: 100%;
   min-width: 1000px;
   border-collapse: collapse;
 }
 
-.page-container thead {
+.grade-page thead {
   background: #f8fafc;
 }
 
-.page-container th {
+.grade-page th {
   padding: 16px 14px;
   text-align: left;
   font-size: 15px;
@@ -215,7 +193,7 @@
   border-bottom: 1px solid #e2e8f0;
 }
 
-.page-container td {
+.grade-page td {
   padding: 16px 14px;
   font-size: 14px;
   color: #111827;
@@ -223,87 +201,68 @@
   vertical-align: middle;
 }
 
-.page-container tbody tr:hover {
+.grade-page tbody tr:hover {
   background: #f8fafc;
 }
 
-.page-container tbody tr:last-child td {
+.grade-page tbody tr:last-child td {
   border-bottom: none;
 }
 
-/* ĐIỂM SỐ */
-.page-container .score,
-.page-container .total-score {
+.grade-page .student-code {
   font-weight: 700;
-  color: #1e293b;
 }
 
-.page-container .total-score {
-  color: #2563eb;
-}
-
-/* THAO TÁC */
-.page-container .actions {
+.grade-page .actions {
   display: flex;
   align-items: center;
   gap: 7px;
   white-space: nowrap;
 }
 
-.page-container .actions button {
+.grade-page .actions button {
   padding: 10px 14px;
   font-size: 14px;
 }
 
-.page-container .btn-view {
+.grade-page .btn-view {
   background: #dbeafe;
   color: #1d4ed8;
 }
 
-.page-container .btn-view:hover {
+.grade-page .btn-view:hover {
   background: #bfdbfe;
 }
 
-.page-container .btn-edit {
+.grade-page .btn-edit {
   background: #fef3c7;
   color: #a16207;
 }
 
-.page-container .btn-edit:hover {
+.grade-page .btn-edit:hover {
   background: #fde68a;
 }
 
-.page-container .btn-delete {
+.grade-page .btn-delete {
   background: #fee2e2;
   color: #dc2626;
 }
 
-.page-container .btn-delete:hover {
+.grade-page .btn-delete:hover {
   background: #fecaca;
 }
 
-/* THÔNG BÁO */
-.page-container .loading,
-.page-container .empty {
+.grade-page .loading,
+.grade-page .empty {
   padding: 30px;
   text-align: center;
   color: #64748b;
   font-size: 14px;
 }
 
-.page-container .error-message {
-  margin-bottom: 15px;
-  padding: 12px 15px;
-  border-radius: 7px;
-  background: #fee2e2;
-  color: #b91c1c;
-  font-size: 14px;
-}
+/* Modal */
 
-/* MODAL */
-.grade-modal,
-.page-container .modal-overlay,
-.page-container .modal-backdrop {
+.grade-page .modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -314,10 +273,7 @@
   background: rgba(15, 23, 42, 0.45);
 }
 
-.grade-modal .modal,
-.page-container .modal,
-.page-container .modal-box,
-.page-container .modal-content {
+.grade-page .modal {
   width: 100%;
   max-width: 680px;
   max-height: 90vh;
@@ -328,63 +284,42 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
 }
 
-.page-container .modal-header,
-.grade-modal .modal-header {
+.grade-page .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 24px;
 }
 
-.page-container .modal-header h3,
-.grade-modal .modal-header h3 {
+.grade-page .modal-header h3 {
   margin: 0;
   font-size: 20px;
   color: #111827;
 }
 
-.page-container .close-btn,
-.grade-modal .close-btn {
+.grade-page .btn-close {
   padding: 0 6px;
   background: transparent;
   color: #64748b;
   font-size: 27px;
 }
 
-/* FORM NHẬP ĐIỂM */
-.page-container .form-grid,
-.grade-modal .form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 17px;
-}
-
-.page-container .form-group,
-.page-container .form-item,
-.grade-modal .form-group,
-.grade-modal .form-item {
+.grade-page .form-group {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  margin-bottom: 16px;
 }
 
-.page-container .form-group label,
-.page-container .form-item label,
-.grade-modal .form-group label,
-.grade-modal .form-item label {
+.grade-page .form-group label {
   font-size: 14px;
   font-weight: 600;
   color: #334155;
 }
 
-.page-container .form-group input,
-.page-container .form-group select,
-.page-container .form-item input,
-.page-container .form-item select,
-.grade-modal .form-group input,
-.grade-modal .form-group select,
-.grade-modal .form-item input,
-.grade-modal .form-item select {
+.grade-page .form-group input,
+.grade-page .form-group select,
+.grade-page .form-group textarea {
   width: 100%;
   min-height: 44px;
   padding: 11px 13px;
@@ -395,51 +330,26 @@
   background: #fff;
 }
 
-.page-container .form-group input:focus,
-.page-container .form-group select:focus,
-.page-container .form-item input:focus,
-.page-container .form-item select:focus,
-.grade-modal .form-group input:focus,
-.grade-modal .form-group select:focus,
-.grade-modal .form-item input:focus,
-.grade-modal .form-item select:focus {
+.grade-page .form-group input:focus,
+.grade-page .form-group select:focus,
+.grade-page .form-group textarea:focus {
   border-color: #2563eb;
 }
 
-/* Ô TỔNG ĐIỂM TỰ ĐỘNG */
-.page-container input[readonly],
-.grade-modal input[readonly] {
-  background: #f8fafc;
-  color: #2563eb;
-  font-weight: 700;
-  cursor: not-allowed;
-}
-
-.page-container .score-note {
-  margin-top: 8px;
-  color: #64748b;
-  font-size: 13px;
-}
-
-/* NÚT TRONG MODAL */
-.page-container .modal-actions,
-.page-container .modal-footer,
-.grade-modal .modal-actions,
-.grade-modal .modal-footer {
+.grade-page .modal-footer {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
   margin-top: 25px;
 }
 
-/* CHI TIẾT ĐIỂM */
-.page-container .detail-grid {
+.grade-page .detail-content {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
 }
 
-.page-container .detail-grid > div {
+.grade-page .detail-row {
   padding: 12px;
   background: #f8fafc;
   border-radius: 7px;
@@ -447,62 +357,56 @@
   color: #111827;
 }
 
-.page-container .detail-grid strong {
+.grade-page .detail-row span {
+  display: block;
+  margin-bottom: 6px;
+  color: #64748b;
+}
+
+.grade-page .detail-row strong {
   color: #334155;
 }
 
-/* RESPONSIVE */
+/* Responsive */
+
 @media (max-width: 1100px) {
-  .page-container .filter-grid,
-  .page-container .search-grid {
+  .grade-page .filter-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .page-container .filter-actions,
-  .page-container .search-actions {
+  .grade-page .filter-actions {
     grid-column: 1 / -1;
   }
 }
 
 @media (max-width: 600px) {
-  .page-container .page-header {
+  .grade-page .page-header {
     flex-direction: column;
   }
 
-  .page-container .filter-grid,
-  .page-container .search-grid {
+  .grade-page .filter-grid {
     grid-template-columns: 1fr;
   }
 
-  .page-container .filter-actions,
-  .page-container .search-actions {
+  .grade-page .filter-actions {
     grid-column: auto;
   }
 
-  .page-container .table-card,
-  .page-container .table-container,
-  .page-container .grade-table-container,
-  .page-container .filter-card,
-  .page-container .search-card,
-  .page-container .filter-section {
+  .grade-page .table-card,
+  .grade-page .filter-card {
     padding: 16px;
   }
 
-  .page-container .table-heading,
-  .page-container .table-header {
+  .grade-page .table-heading {
     align-items: flex-start;
     flex-direction: column;
   }
 
-  .page-container .form-grid,
-  .page-container .detail-grid {
+  .grade-page .detail-content {
     grid-template-columns: 1fr;
   }
 
-  .page-container .modal,
-  .page-container .modal-box,
-  .page-container .modal-content,
-  .grade-modal .modal {
+  .grade-page .modal {
     padding: 18px;
   }
 }
